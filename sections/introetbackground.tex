@@ -1,0 +1,185 @@
+\section{Introduction}
+
+\subsection{Context and Definition of the Problem}
+Smart homes have shifted rapidly from niche technological environments to standard residential infrastructures. Government programs that promote energy-efficient upgrades, such as the Canada Greener Homes initiatives, actively encourage homeowners to install connected thermostats, solar systems, and monitoring sensors, which accelerates the adoption of consumer IoT in the country~\cite{one}. In parallel, the global deployment of connected devices continues to expand at scale, with projections indicating that IoT ecosystems will exceed 40 billion devices by 2030~\cite{IoTAnalytics2024}.
+
+Within this broader transformation, IoT now encompasses a wide range of domestic technologies. These devices are increasingly embedded into everyday activities, automating routines, optimizing energy use, and integrating with cloud-based services. As a consequence, modern households resemble dense networks of continuously communicating connected objects whose complexity often surpasses the user’s awareness and technical knowledge~\cite{ten, twenty-two}.
+
+\subsection{Problem Statement}
+Large-scale analyses show that a substantial proportion of connected devices operate with weak configurations, outdated firmware, and insufficient authentication or encryption mechanisms. This makes them vulnerable when deployed~\cite{three}. Technical surveys further show that many smart-home systems still rely on inconsistent security and fragmented protection models that expose users to a wide range of exploitation breaches~\cite{four}.
+
+A major contributing factor is the continued presence of weak or default credentials. Empirical assessments of consumer IoT reveal that many devices still ship with minimal password requirements or unchanged factory-set passwords, making them predictable and easily exploitable access points for attackers~\cite{five}. At the network layer, fundamental vulnerabilities persist in widely used Wi-Fi security protocols. WPA2 has been shown to be susceptible to key reinstallation attacks, and even the newer WPA3 remains at risk due to downgrade paths that allow adversaries to force devices back into insecure modes~\cite{thirteen}. The problem is therefore systemic: consumer IoT remains vulnerable by design, and users lack the means to detect, understand, or mitigate these risks.
+
+\subsection{Identifying the Needs}
+Additionally, while these devices are supported by government incentives that subsidize smart energy systems and solar installations~\cite{eight}, most users lack the technical knowledge required to configure or maintain these systems securely. Research shows that consumers struggle to balance usability with correct security practices, frequently relying on default settings or incomplete configurations that leave devices exposed~\cite{nine}.
+
+Studies on smart-home environments similarly reveal that users often misunderstand how their devices operate, underestimate the risks associated with connectivity, and overestimate the level of built-in protection~\cite{ten}. This gap is further contrasted by evidence that many households leave routers and IoT devices deployed with weak settings or unchanged default credentials, thus ``leaving the door open'' to attackers~\cite{eleven}.
+
+Thus, there is a clear need for solutions that provide strong, reliable protection without requiring technical expertise from the user. Security must therefore be delivered by default, be automated and transparent, while maintaining convenience, as convenience has been the main driving force of IoT since its inception.
+
+\section{Background}
+
+\subsection{History}
+Consumer IoT originated as an extension of early industrial networking technologies, where sensors and automated systems were first deployed in manufacturing, logistics, and utility monitoring, so IoT appeared in industrial settings only. As wireless communication standards matured and component costs declined, these technologies migrated into the consumer market, allowing the first generation of connected household devices.
+
+This shift was accelerated in the 2010s by the increasing availability of low-cost microcontrollers, standardized home wireless protocols, and widespread broadband access, which collectively made connected products financially viable and operationally simple for manufacturers to produce at scale~\cite{IoTAnalytics2024}.
+
+Government policy further shaped this evolution. National retrofit and energy-efficiency programs encouraged homeowners to install smart thermostats, monitoring sensors, and other connected equipment, embedding IoT technologies into residential infrastructure well before most users understood their capabilities or implications~\cite{one, eight}. As subsidies expanded to include solar systems and energy-management tools, consumer IoT became integral to modern home upgrades, reinforcing its transition from optional, replaceable gadget to expected functionality in a house.
+
+Alongside these structural drivers, the consumer market introduced increasingly diverse and affordable IoT-enabled devices. From entry-level Wi-Fi routers to smart appliances and connected solar systems, manufacturers rapidly integrated connectivity into everyday products, often prioritizing accessibility and cost over robust security design~\cite{eleven}. This mass-market push significantly broadened the range of devices entering homes, but not the average user’s understanding of how these systems operate. Studies show that many consumers adopted IoT technology without a clear awareness of data flows and device interactions, or the security responsibilities that accompany connectivity~\cite{ten}.
+
+\subsection{Literature Review}
+
+To explain the problem and understand the solution, it is important to discuss the technical aspects of the problem and the solution. In this literature review, we will explain vulnerabilities and their impacts, as well as existing solutions and how they solve the causes of the problem. A lexicon is included to define keywords, important to understand the overall report. The definitions are factual, but rewritten in a simpler way.
+
+\subsubsection{Lexical Definitions}
+The following definitions are provided such as to correctly understand the overall architecture of networks, and to not misuse certain words definitions.
+
+\begin{description}[style=multiline, leftmargin=3.5cm, font=\bfseries\color{FiscDark}]
+    \item[Network] A system to connect devices with one another. It needs a physical hardware part to exist, and software to define protocols~\cite{forty-five}.
+    \item[WAN] A network of networks over a geographical region. It allows communications between networks through the use of gateways~\cite{forty-six}.
+    \item[The INTERNET] The internet is a WAN. It is the largest existing WAN. It allows connections between devices through cables and satellite connections~\cite{forty-seven}.
+    \item[IP] The Internet Protocol. It requires each device to have a unique address if they want to communicate on the internet (IP address). A public IP address is used on the internet, a private IP address is used in a private network~\cite{forty-eight}.
+    \item[DNS] Domain Name System. Translates human request to access a website (i.e., youtube.com) into a public IP address to be used by routers to communicate.
+    \item[SWITCH] This is a physical device that connects devices together. It is the central hub that establishes the LAN~\cite{fifty}. The most advanced switches have the capacity to also establish a VLAN.
+    \item[LAN] This is the digital environment through which the communications necessarily pass if devices want to connect to one another~\cite{fifty-one}.
+    \item[VLAN] This is a way of segmenting the LAN into virtual small networks independent from each other. Each segment cannot communicate with one another unless they are authorized to~\cite{fifty-two}.
+    \item[ACCESS POINT] A physical device that emits radio waves at a specific frequency (2.4\,GHz, 5\,GHz, and 6\,GHz), to create the Wi-Fi signal. Devices use that signal to connect wirelessly to the LAN. It has standards (Wi-Fi 6/7) and encryption protocols (WPA2, WPA3)~\cite{fifty-three}.
+    \item[ROUTER] A physical device that acts as a double sided door between a LAN and a WAN~\cite{fifty-four}. The Network Address Translation (NAT) is responsible for changing the private IP address of a device onto the public IP address of the router when a connection is to be made on a WAN~\cite{fifty-seven}. Communications that want to access the LAN from the WAN, are checked by the Firewall/ACL, which acts as body guards~\cite{fifty-eight, sixty-two}. It has a list of IP addresses that can and cannot enter, and a common sense as to what can enter or not if not on the list.
+    \item[UPLINK/DOWNLINK] Uplink indicates a communication from a LAN to a WAN. Downlink indicates a communication from a WAN to a LAN~\cite{fifty-nine}.
+    \item[SERVERS] A server is a computer. Servers are used for different reasons, which includes storage and continuous execution of scripts. Any computer can be configured into a server~\cite{sixty, sixty-one}.
+    \item[The CLOUD] A set of servers companies rent to third parties to store data and host their scripts~\cite{seventeen}.
+    \item[KERNEL] The core component of an OS. It controls entirely the system and manages the interactions between hardware components and softwares, in a device~\cite{fifty-five}.
+    \item[CONTAINERIZATION] A process used to share code while keeping the code’s integrity, libraries, and settings, to properly be transported and executed on a different device~\cite{fifty-six}.
+    \item[DOCKER] The industry standard for the creation and execution of containers~\cite{fifty-six}. Often used to separate and isolate codes more prone to be compromised.
+\end{description}
+
+\subsubsection{Network and Internet Functioning}
+Having defined terms linked to networks, we will explain how they come together and allow devices to communicate with one another.
+
+\textbf{Internet Service Provider (ISP)} is a company that provides hardware and software to access the internet. The hardware, called \textbf{residential gateway}, consists of an Access Point, a Router, a Switch, and a modem, combined in a single object. A \textbf{Modem} is an object that connects physically to the ISP cables to provide access to the internet.
+
+To understand how devices communicate with one another, we will provide a brief explanation using Youtube.com, a service proposed by Google. A user is at home and decides to watch a YouTube video on their computer. Their computer connects to the LAN via Wi-Fi, is given a private IP address, and makes an uplink request of communication to the servers of Google, where YouTube is hosted~\cite{forty-two}. That request is handled by the router, which assigns its public address to the computer, and sends the communication package through the internet to Google’s server.
+
+The router indicates the public address of YouTube. The requests reach the routers of Google’s servers. The router sees the origin of the requests (public IP address of the router) and the destination (public IP address of YouTube). It authorizes the communication to enter Google's LAN. A script understands the requests and indicates the server the computer needs to establish a connection with to watch the video it needs. The video will be visualized by the user through a downlink path of a continuous package of data containing parts of the video, sent from the server to the computer.
+
+This explanation is important to eliminate the myth that Wi-Fi is the internet, and to explain how devices connect with one another across the internet. To explain communication on a LAN, such as AirPlay from a Macbook to an AppleTV, both devices need to be connected to the same network, and use their private IP addresses. They communicate with one another using Wi-Fi protocols. It is the same as communicating through the internet, except there is no need to use extensive paths, and it is direct.
+
+\subsubsection{Technical Overview of Devices}
+The connected devices, even though they carry different functionalities, follow the same structure: they have a sensor, a board with chips, and layers of software. The sensors vary but transduce a measurand into current or voltage potential, which is then transduced into a digital signal. The boards vary in size, shapes, components, and as a result, specifications.
+
+The software layers are more complex. They are created by software developers that run the initial tests and do the development on the hardware. These software developers create their own interfaces on the devices such as to have all functionalities available to develop the software. This interface is called a \textbf{debug interface}. When the development is done, the debug interface is left on the final software implemented on all devices, and can be accessed with the correct credentials. As a result, all devices of a specific model, such as a smart light bulb for example, are created and given the identical default settings, including the same password and identifier.
+
+An overwhelming majority of devices are built with a strong dependence to the cloud. This is so the manufacturer spends as little as possible on boards and computational power on the device, and does all the computational power on external servers. It is much cheaper to rent servers than to buy the equivalent of computational power on small individual boards. \textbf{Application Programming Interface (API)} is a communication protocol that allows communication more easily between an external device and a server. In our context, it is used for communications between devices and the cloud.
+
+Certain devices, such as smart cameras that return a high quality stream feed, have a layer of software for a specific communication protocol called Universal Plug and Play (UPnP). The protocol UPnP sends a request via Uplink, indicating to the router that it wants the establishment of a downlink path from the internet to the connected device~\cite{sixty-three}. This allows the cloud to establish a direct connection with the device, without constantly being verified by the router, because the router trusts the uplink requests from the connected device. It is added on all devices by manufacturer such as to simplify the set up of the device for the user. If the user didn’t have the protocol UPnP on the device, they would need to access the console of the router and rewrite the ACL manually.
+
+All devices use software, which is initially tested before the device is out on the market. However, there are always bug reports regarding the software that occur after the product was put on the market. Bug reports consist of users reporting an issue they have with the software. The software developers proceed to fix that issue, then make available an update for the software. The users then have to apply the updates on the devices so they are up to date. The \textbf{CVE list} is a public database that stores all bug reports for all softwares of devices. Anyone can access it~\cite{sixty-four}.
+
+\subsubsection{Technical Overview of the Network}
+On January 1st 1983, the IP/TCP protocol was established for devices to connect on the internet. Since then, it has remained effective and is the core element for the functioning of communication on the internet. While this protocol is the norm on the internet for communication, there exists additional layers of protocol for specific functionalities.
+
+The Hypertext Transfer Protocol (HTTP) is a protocol used on the internet to send requests and in return receive what was asked for. It’s commonly used to access websites~\cite{sixty-five}. HTTPS is HTTP but with a layer of encryption around the data of the requests and the response. HTTP is nowadays blocked by search engines when a user wants to make a request with this protocol.
+
+Connected objects do not use these protocols when transmitting data. They rely on Message Queuing Telemetry Transport (MQTT) and Constrained Application Protocol (CoAP)~\cite{twelve}. MQTT is a protocol that works as a publisher-subscriber model. It is applicable for devices constantly plugged to a power source. The device uses MQTT to publish data to the internet, and the cloud “subscribed” to the device will automatically receive the data. CoAP is for devices with no constant power source, and access to unstable and low internet access. It sends data in a minimalist way, with as little information as possible, which uses very little amount of energy from the device.
+
+Looking in more detail at Wi-Fi protocols for private networks, modern Access Point only uses WPA2 and WPA3. \textbf{WPA2} works with a process called a four-way handshake, which consists of a clever manner of proving an Access Point and a device have the password of the network, without revealing it to the eyes of everyone. They communicate a \textbf{Message Integrity Code (MIC)} to prove their legitimacy. \textbf{WPA3} was created, with the same objective of proving that both the Access Point and Device know the password, but never communicating any form of the password~\cite{thirteen}.
+
+As explained, a network does not imply an access to the internet. An \textbf{isolated network} consists of creating a network that can only be accessed by being physically present next to the switch or in range of an access point. It is widely used by companies that want to have wireless communication within their office, while keeping the network as safe as possible. Very often, to eliminate flaws of Wi-Fi, they only allow wired connection through ethernet connection to the switch. To hide devices and avoid sensible information being stolen within a network, one can also use VLAN. \textbf{VLAN} allows segmenting the network. This is useful when two people in a company want to share sensitive information but do not trust their colleagues in the company~\cite{Makeri2021}.
+
+In 1996, Gurdeep Singh-Pall came up with Point-to-Point Tunneling Protocol (PPTP) to allow workers to access the private network of their companies from home. Since these networks were isolated, the only way to access it was by pulling a cable from the workers home to the office. Thus, PPTP was used to create a very well encrypted tunnel between a worker's home and the office by using the internet. This meant that the company's network was not isolated anymore, but a very powerful firewall was used to guard the private network. This tunnel was later called a \textbf{Virtual Private Network (VPN)}, allowing connection to a network that authorizes it, through the use of the internet~\cite{fourteen}. In modern times, VPN is often referred to as a way to connect a device to another country. What it does is, it establishes a connection to a server in another country and tells everyone on the internet that wants to hear it, that the device’s request originated from the country’s server. This allows users to bypass geographical restrictions on the internet.
+
+\subsubsection{User Analysis}
+This analysis follows the request for proposal from Safenest, which aims at protecting Canadians and their private networks in their homes. It is key to understand the users, their behaviors, wants, and fears from connected devices in general.
+
+To begin with, the Canadian government launched the \textbf{Canada Greener Home Initiative} in 2021~\cite{one}, encouraging Canadians to buy connected devices to improve the energy efficiency in their homes. In 2024, 320 thousand households had received connected objects thanks to the government~\cite{forty-three}. These devices include a heat pump and a smart thermostat to control the heat pump. Additionally, in Canada alone, we count 20 million consumer IoT, connected objects for consumers, in 2025~\cite{IoTAnalytics2024}. This represents 20\% of homes with smart cameras, 6\% with smart door locks, and in general, 47\% of homes are connected~\cite{forty-four}.
+
+The amount of \textbf{prosumers}, people with technical knowledge of network and connected devices, is considerably smaller than the amount of \textbf{residential users} with no understanding of networks at all. By no understanding, I include the misuse of words such as “Wi-Fi” to describe a private network. A report discusses the behavior of residential users toward connected objects~\cite{twenty-two}. The results indicate that many users favor convenience and connectedness over privacy. The report also indicates that users believe that the manufacturer protects their data, but do not care to verify that information. Another widespread misconception drawn from the report, is that users consider that if the connected object does not have a microphone or camera, then their privacy is conserved. Unfortunately, it has been proven for years that algorithms are capable of understanding one’s whole personality by analysing their digital footprints. The smart light bulb turning on every morning at 7am indicates sleep patterns for example.
+
+Another important detail about residential users is the following. They believe that the connected devices are already set up with all the safety measures. Thus they do not care to look in detail for safety procedures. This is caused by two things: the usability barrier and security fatigue~\cite{nine, twenty-two}. Those that try to look into safety practices for their devices end up reading very technical information that demotivates them from applying the safety measures. Security fatigue refers to users who are overwhelmed, disengaged or indifferent to security measures on their devices. The ease of use is clearly not a priority for security set up on connected devices~\cite{Setz2021}.
+
+To demonstrate the feasibility of the solution, it should be mentioned that prosumers are capable and have already set up additional safety measures for their LAN. To ensure maximal protection, prosumers create their own connected devices. The market possesses small boards known as Raspberry Pi’s, to which modules, such as a camera, can be connected. Prosumers add the different layers of software, and are capable of accessing and controlling the device at distance thanks to VPN. In addition, prosumers often buy powerful switches to segmentize their LAN with a VLAN, with a segment for each room in the house. They use the VLAN to also be able to protect sensitive data they store in personal storage known as \textbf{NAS}.
+
+\subsubsection{Market Analysis}
+The problem of network safety has been present since networks were invented. Networks and the internet have been present for over 40 years, so it is without a doubt that companies have tried to provide solutions to safety vulnerabilities.
+
+The closest form of security for connected objects is the safety protection of industrial IoT. In modern days, sensors in factories have become digital, in the form of IoT, and are counted in tens of thousands of units in a single factory. Software engineers have developed layers of network protections for this quantity of units, which is out of range for consumer IoT, and also reserved only to the factory’s owner.
+
+Two other companies that offer similar products are \textbf{CISCO} and \textbf{Fortinet}. They ensure the security of hundreds to thousands of connected devices for businesses. Their solution targets mostly computers, but a simulation of Fortinet services indicates a cost of USD\$2,870 over five years to protect home’s private network~\cite{thirty-four}. Unfortunately, in addition to the price being high, it requires technicians to set up the protection solution.
+
+At the consumer scale, two competitors were identified selling products that could technically protect private networks. \textbf{Firewalla} offers an enhanced router to monitor the flux of the network, establish an ACL, segment the network, but requires the user to set everything up manually~\cite{thirty-six}. User friendliness is not met. \textbf{Bitdefender} is the other competitor that offers an enhanced firewall for the network~\cite{thirty-five}. Unfortunately, it runs on a personal computer of a device, and does not protect weak encryptions leaving the network to go on the internet.
+
+It is clear that the market has a gap opportunity for F.I.S.C.'s innovation, which is the scale down of industrial safety solutions of network privacy, with simple setup and usage for the residential users.
+
+\subsection{Problem Statement / Discussion}
+The fundamental challenge that F.I.S.C. is addressing is a combination of default device vulnerabilities and a lack of user expertise. On one hand, connected objects are manufactured with weak default security that can put at risk whole networks~\cite{three}. On the other hand, residential users are unaware of these vulnerabilities, and lack the basic understanding of the functioning of a network.
+
+Therefore, the engineering problem F.I.S.C. is addressing is the \textbf{Automation Of Network Protection at the consumer scale}. Thus, the objective is to create a solution that compensates for the lack of skills of the residential users, while ensuring optimal protection for the network of the consumer.
+
+\subsubsection{Technical Problem}
+The technical problem originates from two categories of causes: The structural insecurity of devices, and their cloud dependence. Both types cause vulnerabilities at different layers of network architecture.
+
+\paragraph{Structural Insecurity}
+\begin{itemize}
+    \item \textbf{Default Password:} All connected devices with default passwords are exposed to the following threat. If UPnP is used by the device, then a hacker on the internet simply sends a request and gains access to the device by using the default identifiers and passwords~\cite{sixty-three}. If physically present on the LAN, a hacker can try to connect to all devices using the default password and identifier and gain access to those devices~\cite{five}.
+    \item \textbf{Out of Date Firmware:} If a software is not updated, hackers use automatic software to exploit flaws they found in the CVE and connect to the device.
+    \item \textbf{Weakly Protected Firmware:} If a device has a weakly protected debug interface, a hacker can connect to the interface and gain total control of the device. Furthermore if files on the device are unencrypted, a hacker can make a simple request to read the files, which often includes passwords.
+\end{itemize}
+
+The most dangerous part of a hacker gaining access to a device on a LAN, is the possibility for the hacker to repeat attacks and connect to all other devices on the LAN, otherwise inaccessible from the internet. This is caused by the lack of segmentation of the local network. It’s important to also mention the vulnerabilities of communications. If the firmware of a device uses weak encryption, a hacker on the internet can easily intercept and decrypt the data packets. Another danger is the fact that a hacker can intercept weakly encrypted data being communicated, and can alter it.
+
+\paragraph{Cloud Dependence}
+As explained in the technical overview of devices, connected devices rely heavily on cloud computing. One of the dangers of cloud computing is API Reconnaissance. This is when a hacker will “take an educated guess” and impersonate someone to access their cloud interface. As a result, a hacker will have control over all devices of the person present on the cloud.
+
+A secondary problem about cloud dependence is when servers are not functioning. For example, OVH, a cloud provider, had a fire in one of its server rooms. As a result, many websites and other businesses saw their activity paused as the servers hosting their data and code had burnt down. If this happens to your smart door lock cloud server, then there is no way for you to open your door until the servers are back and running.
+
+To summarize, the technical vulnerabilities of devices are caused by manufacturers minimizing the production cost with weak default firmware password, weak backdoor interface, cloud dependence and weak encryption. As for the updates of firmware to fix security issues, it is the duty of the user to download and apply, but everyone knows that they are often disregarded and not applied. All these problems result in a hacker gaining control over devices and collecting personal data.
+
+\subsubsection{Human Problems}
+While there is a technical factor in the vulnerabilities of connected devices, there is also an important part based on human behaviors. Connected devices are a result of complex layers of software and hardware combined and simplified for all residential users. As explained in the literature review, The problem lies with the lack of awareness and knowledge from the residential users. The combination of unawareness of the danger, and lack of comprehension of the functioning of the devices, lead to the disregard of safety measures toward connected devices.
+
+\textbf{Misconfiguration:} It is without a doubt that people want their home to be protected, which is often the reason for their investment in smart devices such as security cameras, doorbells, and door knobs. However, as indicated in the literature review, people believe that devices have already implemented safety measures. This results in 50\% of users leaving the default settings activated on their connected devices~\cite{eleven}. As explained in 1.4.1., this gives hackers a possibility to connect to the device.
+
+\textbf{Unawareness and Privacy Perception:} As mentioned, people invest massively in connected devices to improve their home’s efficiency and safety. However, reports indicate that they underestimate the danger that these devices represent if improperly set up and poorly maintained~\cite{ten, twenty-two}. Since the fear factor is non-existent, this leads to people neglecting safety measures setup, providing hackers with the possibility to connect to the devices.
+
+\textbf{Usability Barriers and Security Fatigue:} It is reported that 50\% of users take an interest in the security of their connected devices in their homes. However, many of these residential users face complex instructions to set up these security measures. It is reported that many users end up using weak passwords such as to finish the set up of their device quickly~\cite{twenty-four}. Another share of these users suffer from the inevitable security fatigue~\cite{nine}. As a result, devices are left improperly set up, prone to attacks by hackers.
+
+Connected objects were originally created by tech savvy people for their needs. It was complex to understand and use. As these objects were simplified and made more available, they arrived on the consumer market, sold with the argument of security and efficiency. Unfortunately, a combination of weak default set up firmwares, and improper set up and maintenance by users put at risk the user’s device and the data it contains and controls. It is only right to develop and propose a solution for the users that is so easy to use they do not avoid setting up important protections for their home’s private networks.
+
+\subsubsection{Scope}
+\begin{highlightbox}
+    \textbf{Objective:} This proposal focuses on delivering a secure-by-default smart-home environment by designing an integrated IoT gateway that automatically protects, segments, and maintains consumer IoT devices for non-technical users, directly addressing the SmartNest RFP requirements.
+\end{highlightbox}
+
+The scope is limited to \textbf{consumer IoT within home networks}: smart thermostats, cameras, lighting, solar systems, and other connected devices installed in residential settings, rather than industrial or companies.
+
+On the technical side, the project targets vulnerabilities that are repeatedly identified across consumer IoT ecosystems: default or weak credentials, insufficient authentication mechanisms, and outdated or poorly maintained firmware~\cite{three, four, five}.
+
+On the human side, the solution explicitly accounts for users’ limited security knowledge, their difficulty managing complex configurations, and their tendency to rely on insecure defaults or incomplete setups~\cite{nine, ten, eleven}. In other words, the gateway is designed to compensate for both device-level and user-level weaknesses, rather than assuming expert behaviour from homeowners.
+
+The scope is further shaped by the accelerating deployment of connected devices through national and federal retrofit programs, which integrate IoT into energy-efficiency and solar initiatives and thereby increase the number of devices entering homes~\cite{one, eight}.
+
+In this context, the proposal aims to:
+\begin{itemize}
+    \item \textbf{Reduce reliance on user knowledge}, by embedding security into the gateway’s default behaviour and minimizing the need for manual configuration~\cite{nine, ten}.
+    \item \textbf{Ensure safer configurations and automated maintenance}, including monitoring, updates, and default-hardening that align with the vulnerabilities highlighted in existing reports~\cite{three, nine}.
+    \item \textbf{Simplify security tasks to avoid misconfigurations}, acknowledging that complex interfaces and fragmented responsibilities lead to unsafe setups in practice~\cite{nine, ten, eleven}.
+    \item \textbf{Provide a centralized protection layer} for all home IoT devices, so that security enforcement occurs at a single gateway rather than being delegated to each vendor ecosystem.
+    \item \textbf{Offer user-friendly access to essential security features}, exposing only the controls that non-technical users need, in a form they can understand and act on.
+\end{itemize}
+
+Everything outside this perimeter, such as vendor-side cloud security, or regulation design will be treated as contextual background rather than a direct target of the proposed system.
+
+\subsection{Criteria}
+From the problem identified and the technical aspects of devices and networks, as well as human behavior’s analysis, we define the following criteria for the solution.
+
+\begin{enumerate}
+    \item \textbf{User-Friendliness:} The users are overwhelmed by the complexity of network protection. The solution should ensure the ease of use for the user.
+    \item \textbf{Automatic Security Setup:} The user expects security measures to be established by the manufactures. The solution should set the highest security by default.
+    \item \textbf{Encryption and Protection of data:} Devices using no encryption protocols, or weak ones, should be given a layer of encryption when communicating data on the internet. It should not affect the capacity of clouds to read the data.
+    \item \textbf{Segmentation of Network:} As crucially explained in the problem, the moment a device is corrupted and controlled by a hacker, then every device on the network is at risk. Segmenting the network would allow protection from such attacks.
+    \item \textbf{Automatic Maintenance:} Since flaws can be accessed publicly on the CVE list, whenever updates are available for devices, especially those fixing security flaws, they should be automatically applied to the devices, not waiting for the user's action.
+    \item \textbf{Physical Kill Switch:} To help the user with the complexity of the technical aspect of networks and its protection, there should be a physical component that indicates to the user a threat or allow the user to protect the devices when feeling unsafe.
+\end{enumerate}
+
+These five criteria provide F.I.S.C. with enough flexibility to develop a solution, while respecting safety and the wish of the user.

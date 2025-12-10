@@ -1,0 +1,171 @@
+\section{Hardware Solution}
+
+
+From the vulnerabilities identified throughout the previous sections and the criteria defined in 1.5, it becomes evident that a gap exists in the market for a consumer solution designed to fit the non-technical users. While industrial IoT systems exist they come with a necessary skill level to be installed and remain too costly and reliant on cloud infrastructure. This makes them incompatible with the residential environment. Conversely, the consumer grade options are lacking many security options such as the segmentation, advance encryption and automation of updates. Therefore, SmarNest is in need of a designed solution that would permit to fill this gap while conforming to the criteria defined previously. We have thus developed a solution respecting their expectation in user-friendlyness, secure by default configuration, strong localized data protection, a reliable and scalable segmentation and a physical failsafe mechanism.\\
+These combined findings have led to the creation of a tailored gateway solution for residential areas and non-technical users. The following section details the proposed solution architecture by first explaining the concept being it and its value proposition; then the hardware and methods used to achieve our objective; and lastly the software section with the different security measures and user interface.
+
+
+\subsection{System Concept and Value Proposition}
+
+\subsubsection*{\textcolor{FiscBlue}{System Concept}}
+
+In response to these requirements, we came up with a solution taking the form of a Gateway acting between the IoT devices and the home router. The “SmartNest” Gateway is a “secure-by-default”, plug-and-play device. It would sit between the home network and the internet, designed to protect smart homes without the need for user technical expertise. The gateway would place itself between the IoT devices and the home router, thus working as an intelligent and secured layer of protection.
+
+The main market of this gateway are the non-technical IoT users, thus we needed to design it around as few configuration parameters as possible to lighten the user workload, be it when installing it or when connecting new devices. This was also largely influenced by our local first architecture, requiring many improvements to be able to run the different security systems from the user gateway directly with no load exportation to external systems. Despite those constraints, the gateway would still be able to bring prediction to the user home with a segmentation of the IoT wifi connection, an improved encryption, a traffic analysis and filtering as well as a VPN. All of those capacities will be detailed in further sections.
+
+\subsubsection*{\textcolor{FiscBlue}{Value Proposition to the User}}
+
+\begin{highlightbox}
+    \textbf{Value Proposition}
+
+    The main value proposition of the Smarnest gateway is its ability to automate the complex and repetitive task that is security maintenance, previously required by the user. By handling the device isolation and automatic updates, the gateway provides a robust protection while reducing the risk of user “security fatigue” As described by Vardakis et al.~\cite{Lins2021} referring to the gradual disengagement of users when protective measures demand continuous attention or technical understanding.
+\end{highlightbox}
+
+In addition the system is designed for a seamless experience with its automatic device discovery, onboarding and security checks. The protection is not only logical but also extends to the network architecture itself by segmenting the IoT section using a unique pre-shared key (PSK) alongside an advanced traffic encryption. Finally, the solution must be stable and scalable for the growing smart home ecosystems while maintaining a cost-effective price point for the average consumer.
+
+\subsubsection*{\textcolor{FiscBlue}{Differentiation from Other Solutions}}
+
+With so many Gateway existing on the market , how do we differentiate from solutions like Fortinet or ubiquity? Unlike standard routers which lack precise control of security measures, or the complex DIY setups made with "Unifi + Pi-hole + Home Assistant" architectures, the SmartNest Gateway conceals its complexity behind an intuitive, guided interface and pre-configured policies. We bring professional-grade network segmentation without forcing the user to manually configure VLANs or the filtering rules. Furthermore, our solution avoids the industry trend of cloud lock-in by prioritising a local-first approach, ensuring that security policies remain effective even without an internet connection.
+
+\begin{fisccard}
+    \textbf{Ideology of Simplicity}
+
+    Lastly we prone an ideology of simplicity, most Iot gateway existing on the market are made for large scale usage or industrial organization. They are not compatible with a non-technical user simply looking to secure his growing smart home ecosystem. This design allows us to support advanced security features with and simple configuration template at an affordable price point, bridging the gap between industrial capability and consumer accessibility.
+\end{fisccard}
+
+\subsection{Hardware Architecture}
+
+First lets study the hardware used to make the IoT protection Gateway and how it will interact with the different devices.
+
+\subsubsection*{\textcolor{FiscBlue}{Main Computational Unit}}
+
+The gateway relies on a compact and capable computational module responsible for encryption, network processing, and support of IoT communication standards.
+
+The main processing unit (CPU) used in the gateway will have to handle continuous encryption, VPN tunneling, packet inspection and device classifications without a degradation in performance. The choice of a capable CPU is important as researches have shown that packet processing, flow classification and encryption represent a significant share of the CPU load especially when under high traffic~\cite{Bohrer2002}. The computational load requirements also spreads to the RAM (random access memory) as the encryption and filtering pipeline requires sufficient headroom during peaks if we wish to avoid a bottle neck in high transferred periods \cite{Galal2016}.
+
+\begin{highlightbox}
+    \textbf{Strategic Selection: Rockchip RK3576}
+    
+    With these requirements in mind, we have identified a specific model: the \textbf{Rockchip RK3576}. 
+    \begin{itemize}
+        \item \textbf{Architecture:} Octo-core ARM chip.
+        \item \textbf{Clock Speed:} 2.2GHz.
+        \item \textbf{NPU:} 6 TOPS (trillions of operations per second) for accelerating classification and encryption tasks~\cite{RK35}.
+    \end{itemize}
+\end{highlightbox}
+
+Compared to a typical home router generally relies on a dual core processor operating at 700 MHz - 1.2 GHz and paired with 128-512GHz of RAM, the RK3576 provides several times more computational power. This difference is essential since we are using much heavier security systems. The competing IoT gateways proposed by Fortinet and Ubiquity also have a higher-end computational capacity for the security measures used, but they remain in the business to business sector with a price and complexity that does not fit for a non-technical user wishing to protect his home.
+
+The RK3576 therefore provides a good balance: it is powerful enough to run local encryption, the segmentation, and the real-time filtering system , Yet it comes with alluring prices (20\$usd) while remaining viable for a consumer smart home product~\cite{RK35}.
+
+\subsubsection*{\textcolor{FiscBlue}{Memory (RAM) Strategy}}
+
+For the random-access memory, the fast working memory used to run programs and operations on the gateway, we selected 4 GB of DDR4 at a transfer speed of 2666 Mbps~\cite{Dram}. It is considerably more than what’s typically used in the usual home router, sitting between 128 MB - 1 GB, and much closer to the industrial standard of IoT gateway in large scale operations. These specifications can be verified across mainstream devices such as the TP-Link Archer AX20 (512 MB RAM) and the Netgear R6700 (256 MB RAM)~\cite{TpLink2025},~\cite{Netgear2025}. An example of industrial IoT gateway would be the Cisco industrial routers using 2 to 8 GB of ram~\cite{Cisco2025}.
+The reason for such a high capacity is simple: our gateway must operate fully locally, with no reliance on external servers for complex processing. This is especially important as traffic analysis, VPN, and particularly advanced encryption will all be running simultaneously, with each one requiring a significant memory capacity~\cite{Galal2016}. This is why we have opted for a fast transfer speed of 2666Mbps and a x16 configuration instead of an x8, increasing the bandwidth channel by 2 to be able to run more parallel processes.
+
+The additional RAM capacity and advanced CPU, allows the gateway to exceed the performance of a normal router and support a significantly higher number of simultaneously connected devices. Handling more than 300 devices is not a theoretical limit but a requirement when dealing with smart homes ecosystems, especially with the integration of smart lightbulbs and switches~\cite{IoTAnalytics2024}. By ensuring a large memory and processing headroom , we can ensure that the typical congestion issues of overloaded routers will not happen, whether it is due to an IoT device or the user's personal devices.
+
+\subsubsection*{\textcolor{FiscBlue}{Storage \& Reliability}}
+
+On the storage side, the device includes 32GB of eMMC 5.1. eMMC stands for embedded multimedia card, soldered memory on the board~\cite{Storage}. We have opted for 32 Gb to be able to store 2 different operating systems in case of failure ensuring redundancy. This is an essential security fail-safe to avoid corruption of the gateway. If an update fails or becomes corrupted during an isolation event, the gateway can revert to a clean fallback image instantly. The excess storage capacity will be used to store the different local threat-detection models, this is essential as it needs to fully function offline after the activation of the kill-switch. The spare room will also be used for later updates, ensuring compatibility with future improvements.
+
+Both the ram and the storage uses industry standard soldering methods for memory modules : Fine-pitch Ball Grid Array (FBGA). Small beads of metal are placed under the components, with prespaced stoppers to avoid overflow. FBGA offers reliable electrical performance, compact size, and strong thermal stability~\cite{RayPCB2025}.
+
+
+\subsubsection*{\textcolor{FiscBlue}{WAN Interface}}
+
+To connect the gateway to the home router and by extension to the internet, we provide 2 different connection methods. The primary option is an RJ-45 ethernet port, this offers a stable plug-and-play option with predictable latency and bandwidth. However this method is not always possible due to home arrangements, which is why we also propose a wireless connection by using a dedicated wide area network (WAN) wifi antenna.
+
+This uplink wifi connection is kept strictly separated from the IoT wireless subsystem. Most IoT are operating on the already congested 2.4 GHZ band and will require a stable local communication capacity, even if the external communication fails~\cite{Dolinska2017}. For this reason, the WAN uplink antenna cannot be shared with the ioT, furthermore, this antenna would be compatible with 5GHz and 6GHz bandwidth, a more recent and less congested section of communications. The antenna separation also ensures that in the event of an uplink interruption, the IoT devices would continue functioning without interruption in offline mode.
+
+\begin{highlightbox}
+    \textbf{Modular Security Architecture: The Daughter Board}
+    
+    In addition, the ethernet port, the uplink wifi antenna and the credential required to edit the IoT devices whitelist are all placed onto a \textbf{daughter board} (secondary board removable from the main computer board). 
+    
+    This board will interact with the main board using a controlled connector similar to a PCIE port, allowing the WAN subsystem to be maintained, swapped or if needed, expelled. The motivation for such an architecture will be developed further in the KillSwitch section; its presence is a major step toward a secure method of isolation against WAN-side failures or attacks.
+\end{highlightbox}
+
+\subsubsection*{\textcolor{FiscBlue}{Dedicated IoT Subsystem Enabling Network Segmentation}}
+
+The gateway includes an IoT communication module designed to isolate device traffic at the hardware level while supporting a large number of devices. As mentioned previously, the IoT wireless interface cannot share the same antenna as the wan uplink since the gateway must ensure proper function of the IoT devices even when the uplink antenna is disconnected. For this reason, we have chosen a compact 2.4GHz wifi module placed on the main board. This model will provide reliable local connectivity while ensuring a complete separation from the uplink antenna and communication system.
+
+Now that we have the proper IoT communication system, we also need to ensure proper securitization of this network. One of the best securitisation methods on the IoT scale is a segmentation of the used network. A segmented network is a network divided into sections that do not communicate with each other. There exist different methods to create such a system.
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/hardware/imageraph1.png}
+    \caption{Illustration of segmentation with multiple wifi SSID.}
+    \label{fig:segmentation_ssid}
+\end{figure}
+
+\newpage
+
+The first method, would be to broadcast multiple wifi ssid (the identifier of a wifi), one per devices group, and force each device to join its own group. However most IoT devices use only the 2.4GHz bandwidth, which only provides 3 non overlapping channels~\cite{Dolinska2017}, further more, this wave section is already crowded with the presence of bluetooth devices and possible neighbouring wifis. The multiple SSDI IoT dedicated wifi would be competing with each other and creating interference. This solution is not adapted for a large number of segments and the connection of many IoT devices on the network.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/hardware/imageraph2.png}
+    \caption{Illustration of Segmentation using  one wifi SSID and many specifics PSK-ID.}
+    \label{fig:segmentation_ppsk}
+\end{figure}
+
+% \subsubsection*{\textcolor{FiscBlue}{Virtual Segmentation Strategy: VLANs \& PSK}}
+
+The second approach is to keep only 1 IoT wifi SSID and segment the devices virtually rather than physically. This is the strategy we have adopted for the Gateway. We will be using a VLAN based isolation, where a VLAN is a virtual network that prevents the devices from communicating laterally while they do share the same physical link. 
+Each IoT device class is assigned one specific password called a PSK-ID. This mechanism provides a unique preshared key to map each group to its own VLAN segment during authentication~\cite{HajHassan2024}. The main advantage of this method is that while only one wifi signal is broadcast, reducing the risk of congestion, the segmentation of the network can be made on any scale the user wishes with more than 300 simultaneous PSK-IDs possible since the segmentation is done on the logical layer.
+
+This architecture format is very scalable, especially due to the VLAN based segmentation, which has been shown to improve performance and reduce the broadcast loads in high density environments like a residential building~\cite{Makeri2021}. Furthermore, the authentication of the devices can be created under a whitelist format, only allowing devices when some conditions have been met, such as the access to some specific credentials, and a user approval of connection. This avoids any false or treacherous devices to connect into the home system. 
+For additional security, the whitelist devices authentications will be stored on the daughter board of the router uplink section ensuring that if required, it can be isolated and no device will be added without the user consent.
+
+Once combined with the gateway CPU and RAM, this segmentation method allows the system to support several hundred IoT devices without requiring additional antennas or channels, creating a lightweight, cost effective and highly compatible IoT system that would preserve all necessary isolation without extending complexity to the user.
+
+\subsubsection*{\textcolor{FiscBlue}{Isolating the Safety Subsystem: Physical Protection}}
+
+To ensure safe operation of the gateway, we incorporate a fail-safe subsystem able to detect abnormal behaviour and cut communication when necessary, it is called a kill-switch.
+
+This kill-switch is based on a power delivery analysis. By analysing the power used by the gateway, it is able to assess whether or not the gateway is under an abnormal load and thus should be acted upon. The kill switch is composed of 2 main parts. First, the power delivery sensor and analysis, made on its own daughter board and completely autonomous, separated from the main gateway.
+
+\begin{highlightbox}
+    \textbf{The Physical Disconnection Mechanism}
+    
+    The second part is the router WAN communication module described previously: the ethernet port, WAN wifi antenna and the storage for the credentials for modification of the IoT whitelist are placed on a third daughter board that can be physically disconnected.
+    
+    This daughter board is placed in a removable compartment and fixed to the main gateway. When the kill switch is activated, the box is disconnected and expelled (less than 2cm are needed). The expulsion cuts the communication of the gateway with the home router by disconnecting the PCIE connector and thus cutting off the internet connection.
+\end{highlightbox}
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/hardware/imageraph3.png}
+    \caption{Illustration of ejection of the Wan connection module as a threat has been detected in the power delivery.}
+    \label{fig:killswitch}
+\end{figure}
+
+
+% \subsubsection*{\textcolor{FiscBlue}{Strategic Advantages of Isolation}}
+
+The disconnection has two main interests: first of all, it will avoid any sensitive information such as safety camera feeds from being shared with the possible intruder, and it would also avoid said intruder spreading further into the user system and contaminating the different IoT devices. 
+
+\begin{highlightbox}
+    \textbf{Operational Continuity in Offline Mode}
+    
+    One of the main advantages of having a gateway that would maintain the IoT side of the WiFi is to ensure a proper connection between all of the devices with offline compatibility (for example, light switches, door locks, and thermometers) but not the purely online devices such as a Google Home Assistant. 
+    
+    This ability to maintain an automatically cut network is not present in any currently available devices on the market and ensures that the user Smart-Home still works properly even during an attack~\cite{Setz2021}.
+\end{highlightbox}
+
+% \subsubsection*{\textcolor{FiscBlue}{Recovery Protocol \& Redundancy}}
+
+When the Kill switch has been activated, the user will receive a notification from the application and email. Once the user has acknowledged the detected threat and wishes the IoT gateway to reconnect to the internet, he can validate on the app and simply reconnect the exposed box. 
+
+The gateway will then automatically scan itself and ensure it can operate safely. If that is not the case, different measures such as changing to the secondary booting system can be used while the threat is being reported. If an operating system is corrupted, the second one will take over and automatically update the corrupted one.
+
+% \subsubsection*{\textcolor{FiscBlue}{Mitigating False Positives}}
+
+An issue still remains: what if the kill switch activates due to a false positive? First of all, the power anomaly produced by a user adding new devices, whether IoT or personal, will not trigger the system. Large-scale Distributed Denial of Service (DDoS) attacks rely on thousands of compromised devices generating sustained, synchronized traffic, as demonstrated in analyses of major IoT botnets such as Mirai and Mozi, which controlled hundreds of thousands of nodes~\cite{Famera2025}. 
+
+A household increasing its load by one or two devices does not resemble such behaviour, and the resulting power variation is far too small to activate the kill-switch. Furthermore, because the computational and memory capacity of the gateway far exceeds that of a typical home router, adding personal devices only slightly increases the system’s workload and will not cause the gateway to enter a cutoff state.
+
+Lastly, to differentiate between high wattage spikes and a malicious power surge, we compare the number and seniority of the devices leading to it. It is usual for the addition of many devices to lead to an increase of traffic due to updates and testing; however, if one unknown MAC address generates massive synchronized outbound traffic, that is suspicious and can lead to the kill switch activation~\cite{Bohrer2002}.

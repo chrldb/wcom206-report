@@ -1,0 +1,52 @@
+\section{Project Budget}
+
+The following budget covers the 36-month development period, structured around the implementation phases. Expenses are categorized into Hardware, Software (R\&D), and Certification/Market Launch.
+
+% --- BUDGET TABLE ---
+\begin{center}
+\renewcommand{\arraystretch}{1.5} % Adds vertical space for readability
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{p{5cm} r p{6.5cm}}
+    \toprule
+    \rowcolor{FiscOrange!30} \textbf{Item Description} & \textbf{Cost (CAD)} & \textbf{Notes / Source Basis} \\ 
+    \midrule
+
+    % --- SECTION 1 ---
+    \multicolumn{3}{l}{\textbf{\color{FiscBlue}1. Hardware Costs (Subtotal: \$160,000)}} \\
+    \textit{Prototypes \& Tooling} & & \\
+    PCB Prototyping (MVP) & \$25,000 & Quick-turn assembly for initial MVP iterations. \\
+    Key Components Sourcing & \$15,000 & Initial sourcing of Rockchip RK3576 samples and Matter/Thread radio modules for development. \\
+    Injection Molds (Tooling) & \$60,000 & High-durability steel molds required for ensuring precision and surface finish for mass manufacturing. \\
+    Pilot Production Run & \$60,000 & Materials and assembly for 100-500 pilot units. \\
+    \arrayrulecolor{LightGray}\midrule\arrayrulecolor{black} % Light separator
+
+    % --- SECTION 2 ---
+    \multicolumn{3}{l}{\textbf{\color{FiscBlue}2. Software \& R\&D (Subtotal: \$880,000)}} \\
+    \textit{Development \& IP} & & \\
+    Embedded Engineering & \$500,000 & Multiple Full-time equivalent (FTE) Senior Engineers. \\
+    Backend/Cloud Dev & \$300,000 & Backend API and security cloud infrastructure setup at $\sim$\$50-\$60/hr. \\
+    UX/UI Design & \$80,000 & Contract design for mobile app and web dashboard. \\
+    \arrayrulecolor{LightGray}\midrule\arrayrulecolor{black}
+
+    % --- SECTION 3 ---
+    \multicolumn{3}{l}{\textbf{\color{FiscBlue}3. Certification \& Launch (Subtotal: \$125,000)}} \\
+    \textit{Compliance \& Market} & & \\
+    FCC / CE Certification & \$40,000 & Required testing for intentional radiator (Wi-Fi/Thread) devices. \\
+    Security Audit & \$35,000 & Third-party penetration testing for IoT devices. \\
+    Marketing \& Beta Support & \$50,000 & Targeted ads for beta recruitment and initial customer support tools. \\
+    
+    \bottomrule
+\end{tabular}
+\end{center}
+
+% --- TOTAL BUDGET HIGHLIGHT BOX ---
+\begin{highlightbox}
+    \centering
+    \textbf{\Large Total Estimated Budget: \$1,165,000} \\[0.2cm]
+    Funding required for product development
+\end{highlightbox}
+
+\subsection{Return on Investment (ROI) \& Sustainability}
+With an initial capital requirement of \$1,165,000, the project is designed for long-term financial sustainability through a hardware-plus-subscription model. We maintain strict control over manufacturing costs by establishing a BOM below \$60 USD per unit, achieved with the high-performance Rockchip RK3576 processor and volume-sourced components. 
+
+This disciplined approach allows the business to establish a competitive hardware retail price necessary for driving adoption. At the same time, the "Advanced Security" subscription provides VPN services and premium threat feeds, which creates a monthly recurring revenue stream to offset the operational expenses from continuous cloud infrastructure costs.

@@ -1,0 +1,487 @@
+\section{Software Solution}
+
+We didn't just innovate on the hardware side, but also on the software side. We developed multi-level software solutions to guarantee user security and privacy. These solutions go from software closer to the end user to advanced technical solutions integrated into the router itself. These software solutions are designed to run seamlessly in the background, without requiring user intervention. 
+
+
+\begin{highlightbox}
+    \centering
+    \textbf{Our Philosophy:} Security should not be a burden for users, but rather a layer of protection that just "works".
+\end{highlightbox}
+
+
+We believe that security should not be a burden for users, but rather a layer of protection that just "works".
+
+
+The first risk we want to address is data security by combating data collection. At first glance, it might seem that modern IoT devices all use robust encryption protocols to secure transmitted data. However, this is not always the case~\cite{ren2019information}. Many IoT device developers, especially those creating low-cost devices, often neglect the importance of data encryption. This negligence is often seen in the integration of third-party APIs. As a result, sensitive data is transmitted unencrypted over the network~\cite{ren2019information}. This vulnerability could allow actors to intercept and resell the data for advertising profiling purposes~\cite{huang2020iot}. Our priority is to address this flaw in order to guarantee user privacy.
+
+\subsection{Introducing Kinetic Mesh}
+
+That's why we developed Kinetic Mesh. This technology establishes a secure tunnel that extends the router's security perimeter directly to the cloud. IoT communications travel through an isolated environment that is completely invisible to the public internet. This solution uses the WireGuard protocol~\cite{donenfeld2017wireguard}, improved by the Tailscale orchestration layer. It's a VPN that sets up encrypted tunnels without port opening. This feature allows to maintain an extremely restrictive firewall, configured to systematically reject all incoming requests.
+
+
+Beyond securing the home network, this technology ensures data confidentiality. By encrypting traffic, it makes the nature of the data completely invisible to the Internet service provider (ISP). This prevents any profiling or information leaks and it anonymizes exchanges with external services. It hides the user's IP address and actual geolocation from IoT device manufacturers. The system guarantees that no malicious actor can intercept or manipulate data in transit.
+
+
+
+That's not all, the use of this technology has a direct impact on user comfort. By using Kinetic Mesh, users benefit from secure remote access without compromising performance. This is thanks in particular to route optimization and reduced latency. This completely plug-and-play solution provides remote access to IoT devices with an uninterrupted experience. Below is a simplified diagram of the technical architecture of Kinetic Mesh.
+
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily,
+    node distance=1cm and 0.5cm,
+    % --- STYLES ---
+    style_hw/.style={
+        rectangle,
+        draw=FiscDark,
+        fill=white,
+        line width=1pt,
+        rounded corners=3pt,
+        minimum width=2.8cm,
+        minimum height=1cm,
+        align=center,
+        drop shadow={opacity=0.15},
+        font=\small\bfseries\color{FiscDark}
+    },
+    style_safe/.style={
+        rectangle,
+        draw=FiscBlue!80!black,
+        fill=FiscBlue!10,
+        line width=1pt,
+        rounded corners=3pt,
+        minimum width=3cm,
+        minimum height=1.2cm,
+        align=center,
+        drop shadow={opacity=0.15},
+        font=\small\bfseries\color{FiscBlue!80!black}
+    },
+    style_danger/.style={
+        rectangle,
+        draw=FiscOrange,
+        fill=FiscOrange!10,
+        line width=1pt,
+        rounded corners=3pt,
+        minimum width=2.8cm,
+        minimum height=1cm,
+        align=center,
+        drop shadow={opacity=0.15},
+        font=\small\bfseries\color{FiscOrange!80!black}
+    },
+    style_neutral/.style={
+        rectangle,
+        draw=gray,
+        fill=gray!10,
+        dashed,
+        rounded corners=3pt,
+        minimum width=2.8cm,
+        minimum height=1cm,
+        align=center,
+        font=\small\color{gray!80!black}
+    },
+    zone_bg/.style={
+        draw=none,
+        fill=LightGray!50,
+        rounded corners=5pt,
+        inner sep=20pt
+    },
+    arrow_data/.style={-{Latex[length=3mm]}, thick, draw=FiscDark},
+    arrow_tunnel/.style={-{Latex[length=3mm]}, line width=2pt, draw=FiscBlue},
+    arrow_block/.style={-{Bar[width=4mm]}, dashed, thick, draw=FiscOrange},
+    arrow_obs/.style={-{Circle[open]}, dotted, thick, draw=gray}
+]
+
+    % --- 1. COLONNE CENTRALE ---
+    
+    % Gateway
+    \node[style_hw] (router) {Gateway / Router};
+
+    % IoT Devices
+    \node[style_hw, above left=0.8cm and -0.2cm of router] (iot1) {IoT Camera\\ \normalfont\scriptsize(Unencrypted)};
+    \node[style_hw, above right=0.8cm and -0.2cm of router] (iot2) {Thermostat\\ \normalfont\scriptsize(API Requests)};
+
+    % WireGuard
+    \node[style_safe, below=0.8cm of router] (wg) {WireGuard Protocol\\ \normalfont\scriptsize(+ Tailscale Orchestration)};
+
+    % Destination Cloud (Tout en bas)
+    \node[style_safe, below=4.5cm of wg, fill=FiscBlue, text=white] (dest) {Authorized Server};
+
+    % --- 2. COLONNE DE GAUCHE ---
+    \node[style_danger, left=0.8cm of wg] (fw) {Firewall\\ \normalfont\scriptsize(Block Inbound)};
+    \node[style_danger, below=1.5cm of fw] (hacker) {Hackers / Bots\\ \normalfont\scriptsize(Port Scanning)};
+
+    % --- 3. COLONNE DE DROITE ---
+    % FAI décalé plus à droite (3.5cm) pour éviter le texte central
+    \path (wg) -- (dest) coordinate[midway] (mid_tunnel);
+    \node[style_neutral, right=3.5cm of mid_tunnel, anchor=center] (isp) {ISP / Provider\\ \normalfont\scriptsize(Blinded Traffic)};
+
+    % --- ZONES D'ARRIÈRE-PLAN ---
+    \begin{pgfonlayer}{background}
+        \node[zone_bg, fit=(iot1) (iot2) (router) (wg) (fw), 
+              label={[anchor=north west, xshift=5pt, yshift=-5pt, font=\bfseries\small, text=gray]north west:Home Network}] (home_zone) {};
+        
+        \node[zone_bg, fit=(hacker) (isp), 
+              label={[anchor=north west, xshift=5pt, yshift=-5pt, font=\bfseries\small, text=gray]north west:Public Internet}] (internet_zone) {};
+        
+        % AJOUT : minimum width=7cm pour écarter le titre "Secure Cloud" de la flèche centrale
+        \node[zone_bg, fit=(dest), minimum width=7cm,
+              label={[anchor=north west, xshift=5pt, yshift=-5pt, font=\bfseries\small, text=gray]north west:Secure Cloud}] (cloud_zone) {};
+    \end{pgfonlayer}
+
+    % --- CONNEXIONS ---
+    \draw[arrow_data] (iot1.south) -- (router.north);
+    \draw[arrow_data] (iot2.south) -- (router.north);
+    \draw[arrow_data] (router.south) -- (wg.north);
+
+    % Tunnel : Texte descendu à pos=0.75 (plus bas)
+    \draw[arrow_tunnel] (wg.south) -- node[pos=0.75, right, font=\footnotesize\bfseries, text=FiscBlue, align=left, xshift=0.2cm] {Encrypted Tunnel\\ \scriptsize(P2P + IP Masking)} (dest.north);
+
+    \draw[arrow_block] (hacker.north) -- node[left, font=\scriptsize\bfseries, text=FiscOrange, align=right] {Blocked\\Access} (fw.south);
+
+    \draw[arrow_obs] (isp.west) -- node[above, font=\scriptsize, text=gray] {Opaque} (mid_tunnel);
+
+\end{tikzpicture}
+\caption{Vertical view of the Kinetic Mesh architecture: threats are blocked on the left, surveillance is blinded on the right, and the secure tunnel passes cleanly through the center.}
+\end{figure}
+
+
+\subsection{The Privacy Engine}
+
+To complement the security offered by VPN, we have integrated our own Privacy Engine. It's a filtering layer that operates directly at the DNS level. When requests are made to cloud infrastructures (AWS, Google Cloud), legitimate traffic is often mixed with calls to telemetry servers~\cite{huang2020iot}. Our engine performs DNS filtering to identify and block these unwanted requests. This allows us to add an extra layer of privacy protection and avoid leaking unencrypted DNS requests to the ISP.
+
+To help you better understand how the Privacy Engine works, we created a simplified diagram illustrating its technical architecture.
+
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily,
+    node distance=1.5cm and 2cm,
+    % --- FISC STYLE DEFINITIONS ---
+    % 1. IoT Device (Source) - Clean, white
+    style_iot/.style={
+        rectangle, 
+        draw=FiscDark, 
+        fill=white, 
+        line width=1pt,
+        rounded corners=3pt, 
+        minimum width=2.5cm, 
+        minimum height=1.5cm, 
+        align=center, 
+        drop shadow={opacity=0.15}, 
+        font=\small\bfseries\color{FiscDark}
+    },
+    % 2. Privacy Engine (The Solution) - FiscBlue
+    style_engine/.style={
+        rectangle, 
+        draw=FiscBlue!80!black, 
+        fill=FiscBlue, 
+        line width=1pt,
+        rounded corners=4pt, 
+        minimum width=4cm, 
+        minimum height=2.5cm, 
+        align=center, 
+        drop shadow={opacity=0.25}, 
+        font=\bfseries\color{white}
+    },
+    % Internal logic box (DNS Analysis)
+    style_sublogic/.style={
+        rectangle,
+        draw=FiscBlue!50!white,
+        fill=white!10!FiscBlue, % Very light blue
+        rounded corners=2pt,
+        minimum width=3cm,
+        minimum height=1cm,
+        align=center,
+        font=\footnotesize\bfseries\color{FiscBlue!40!black}
+    },
+    % 3. Destination (Legitimate) - Green accent
+    style_good/.style={
+        rectangle, 
+        draw=FiscDark!50, 
+        left color=white,
+        right color=green!10,
+        rounded corners=3pt, 
+        minimum width=3cm, 
+        minimum height=1.2cm, 
+        align=center, 
+        drop shadow={opacity=0.15},
+        font=\footnotesize\bfseries\color{FiscDark}
+    },
+    % 4. Destination (Blocked) - Orange accent
+    style_bad/.style={
+        rectangle, 
+        draw=FiscDark!50, 
+        left color=white,
+        right color=FiscOrange!20,
+        rounded corners=3pt, 
+        minimum width=3cm, 
+        minimum height=1.2cm, 
+        align=center, 
+        drop shadow={opacity=0.15},
+        font=\footnotesize\bfseries\color{FiscDark}
+    },
+    % Arrows
+    arrow_std/.style={-{Latex[length=3mm]}, thick, draw=FiscDark},
+    arrow_allow/.style={-{Latex[length=3mm]}, thick, draw=green!50!black},
+    arrow_block/.style={-{Latex[length=3mm]}, dashed, thick, draw=FiscOrange}
+]
+
+    % --- Nodes Placement ---
+
+    % 1. IoT Device
+    \node[style_iot] (iot) {IoT Devices\\ \normalfont\footnotesize(DNS Requests)};
+
+    % 2. Privacy Engine (Container)
+    \node[style_engine, right=2cm of iot] (privacy) {};
+    
+    % Engine Labels
+    \node[above, anchor=north, font=\small\bfseries, text=white] at (privacy.north) {PRIVACY ENGINE};
+    \node[style_sublogic, below=0.7cm of privacy.north] (dns_logic) {DNS Analysis\\\& Filtering Logic};
+    
+    % 3. Destinations
+    % Good (Top Right)
+    \node[style_good, right=2.5cm of privacy.east, anchor=west, yshift=1.2cm] (legit) {Legitimate Dest.\\ \normalfont\scriptsize(Cloud/Service)};
+    
+    % Bad (Bottom Right)
+    \node[style_bad, right=2.5cm of privacy.east, anchor=west, yshift=-1.2cm] (ads) {Ads / Telemetry\\ \normalfont\scriptsize(Blocked)};
+
+    % --- Connections ---
+
+    % Input Arrow
+    \draw[arrow_std] (iot) -- node[above, font=\scriptsize\bfseries, text=FiscDark] {DNS Query} (privacy);
+
+    % Logic Flow (Internal to External)
+    
+    % Path to Legitimate
+    \draw[arrow_allow] (dns_logic.east) -- ++(1.8,0) |- (legit.west);
+    
+    % Path to Blocked
+    \draw[arrow_block] (dns_logic.east) -- ++(1.8,0) |- (ads.west);
+    
+    % --- Labels on paths ---
+    
+    % "Allowed" Label
+    \node[anchor=south west, font=\scriptsize\bfseries, text=green!50!black, xshift=0.2cm, yshift=0.2cm] at (privacy.east) {Resolved IP};
+    
+    % "Blocked" Label
+    \node[anchor=north west, font=\scriptsize\bfseries, text=FiscOrange, xshift=0.2cm, yshift=-0.2cm] at (privacy.east) {Null Route (0.0.0.0)};
+
+    % --- Status Icons (Circles) ---
+    
+    % Checkmark (on the green line)
+    \node[circle, fill=green!50!black, text=white, inner sep=1.5pt, draw=white, thick, font=\tiny] 
+        at ($(legit.west)+(-0.8,0)$) {\textbf{\checkmark}};
+
+    % X Mark (on the orange line)
+    \node[circle, fill=FiscOrange, text=white, inner sep=1.5pt, draw=white, thick, font=\tiny\sffamily] 
+        at ($(ads.west)+(-0.8,0)$) {\textbf{X}};
+
+\end{tikzpicture}
+\caption{Operational flow of the Privacy Engine, demonstrating DNS-level filtering of telemetry and advertising data.}
+\end{figure}
+
+
+\newpage
+
+Both approaches, Kinetic Mesh and Privacy Engine, work together to protect IoT data. Together, they make sure communications are not only encrypted but also free from undesirable requests. Everything doesn't always need to be connected to the internet. We believe that open ecosystems, such as Zigbee or Z-Wave, should be able to operate independently of the cloud. That's why we've developed fully local control solutions. These enable devices to be automatically discovered and reconfigured directly on the network, without any communication with external servers. This not only ensures greater data privacy, but also increased responsiveness.
+
+\subsection{Thready: Advanced Intrusion Detection}
+
+Beyond data security, we have also implemented advanced intrusion detection and prevention mechanisms. One of these mechanisms is Thready, the network scanning tool we developed. This program has several features and acts as a multi-functional diagnostic tool for network analysis. One of its main tasks is to manages the internal honeypot. It creates voluntarily a vulnerable device to trap potential attackers and identify malicious behaviors.
+But Thready does not only have a passive role. It is also capable of performing regular active scans of the network to detect malicious behaviors. We designed Thready by combining several advanced machine learning algorithms to analyze network traffic~\cite{guazzelli2023machine}. 
+It is at the cutting edge of network analysis technology and this gives it an advantage over existing solutions. However, for this tool to be really effective, it must be recognizable by the user. This led us to give our program a distinct identity.
+
+\begin{figure}[h!]
+        \centering
+    \includegraphics[width=0.4\textwidth]{figures/logo_Thready.png}
+    \caption{Thready Logo}
+    \label{fig:thready_logo}
+\end{figure}
+
+\subsection{Secure Core: Integrity \& Isolation}
+
+While Thready protects the network, we needed to ensure the core of the router was equally protected. A secure application cannot run on a compromised system. In order to maximize security, we decided to implement all these solutions in containers. To do this, we started from Linux and created Secure Core. Secure Core is a hypervisor, container management and integrity verification solution. Secure Core allows the router's individual functions to be isolated in separate containers.
+By isolating the router's functions into separate containers, Secure Core limits the potential impact of an attack to a single container. This approach also makes maintenance easier as each container can be updated independently without disrupting other services. Secure Core is also responsible for verifying system integrity by ensuring the authenticity of the kernel at each reboot. To do this, secure boot and measured boot techniques are used. This modular container-based approach is also used for backend servers. Each service is isolated to ensure maximum security and increased resilience. This allows freedom in choosing a hosting provider and easy scaling according to demand. A simplified diagram of Secure Core's technical architecture is shown below.
+
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    node distance=1cm,
+    font=\sffamily,
+    % --- FISC STYLE DEFINITIONS ---
+    % Style for the Application/Container Layer (White cards)
+    layer_app/.style={
+        draw=FiscDark,
+        fill=white,
+        line width=1pt,
+        rounded corners=3pt,
+        minimum height=1.5cm,
+        minimum width=2.5cm,
+        align=center,
+        drop shadow={opacity=0.25, shadow xshift=2pt, shadow yshift=-2pt},
+        font=\small\bfseries\color{FiscDark}
+    },
+    % Style for the Secure Core (The "Hero" element - FiscBlue)
+    layer_core/.style={
+        draw=FiscBlue!80!black,
+        fill=FiscBlue,
+        line width=1pt,
+        text=white,
+        rounded corners=4pt,
+        minimum height=1.5cm,
+        minimum width=10.5cm,
+        align=center,
+        drop shadow={opacity=0.25, shadow xshift=2pt, shadow yshift=-2pt},
+        font=\large\bfseries
+    },
+    % Style for the Kernel (Intermediate - Light Gray)
+    layer_kernel/.style={
+        draw=FiscDark!50,
+        fill=LightGray,
+        line width=1pt,
+        minimum height=1cm,
+        minimum width=10.5cm,
+        rounded corners=2pt,
+        align=center,
+        drop shadow={opacity=0.15},
+        font=\bfseries\color{FiscDark}
+    },
+    % Style for Hardware (Foundation - FiscDark)
+    layer_hw/.style={
+        draw=FiscDark,
+        fill=FiscDark,
+        text=white,
+        minimum height=0.8cm,
+        minimum width=10.5cm,
+        align=center,
+        drop shadow={opacity=0.25},
+        font=\small\bfseries
+    },
+    % Arrow styles
+    arrow/.style={
+        -{Latex[length=3mm, width=2mm]},
+        thick,
+        draw=FiscDark!70
+    },
+    % Chain of Trust style (Orange accent)
+    verify/.style={
+        {Latex[length=3mm]}-{Latex[length=3mm]},
+        dashed,
+        very thick,
+        draw=FiscOrange
+    }
+]
+
+    % --- 1. The Containers (Top Layer) ---
+    % Central container
+    \node[layer_app] (cont2) {Router Function\\(Network)};
+    
+    % Left container
+    \node[layer_app, left=0.5cm of cont2] (cont1) {Router Function\\(Firewall)};
+    
+    % Right container
+    \node[layer_app, right=0.5cm of cont2] (cont3) {Mgmt \& Updates\\(Isolated)};
+
+ 
+    % --- 2. Secure Core (Middle Layer) ---
+    \node[layer_core, below=1cm of cont2] (securecore) {SECURE CORE\\ \small \textnormal{Hypervisor | Container Mgmt | Integrity Verification}};
+
+    % --- 3. Linux Kernel (Base Layer) ---
+    \node[layer_kernel, below=0.5cm of securecore] (linux) {Linux Kernel (Hardened)};
+
+    % --- 4. Hardware (Bottom Layer) ---
+    \node[layer_hw, below=0.2cm of linux] (hardware) {Hardware / TPM (Secure Boot Root)};
+
+    % --- Connections & Annotations ---
+
+    % Arrows from Core to Containers
+    \draw[arrow] (securecore.north) -- (cont2.south);
+    \draw[arrow] (securecore.north) -| (cont1.south);
+    \draw[arrow] (securecore.north) -| (cont3.south);
+
+    % Arrow from Kernel to Core
+    \draw[arrow] (linux) -- (securecore);
+
+    % Integrity Verification Arrow (Side Annotation - Orange)
+    \draw[verify] (hardware.east) ++(0.3,0) -- 
+        node[right, align=left, text=FiscOrange, font=\footnotesize\bfseries] {Measured Boot \&\\Chain of Trust} 
+        ($(linux.east)+(0.3,0)$);
+
+    % Isolation Annotation (Dashed Orange Box)
+    \draw[dashed, FiscOrange, thick] 
+        ($(cont1.north west)+(-0.2,0.2)$) rectangle ($(cont3.south east)+(0.2,-0.2)$);
+    
+    \node[text=FiscOrange, anchor=south east, font=\footnotesize\bfseries] 
+        at ($(cont3.north east)+(0.2,0.3)$) {Attack Surface Containment};
+
+    % Authenticity check
+        % \node[text=gray, font=\footnotesize\itshape, below=0.0cm of linux] {System Integrity Check on Reboot};
+    \path (securecore.west) -- (securecore.east) 
+        node[midway, below=1.8cm, xshift=-2.6cm, text=FiscDark!70, font=\footnotesize\itshape] {System Integrity Check on Reboot};  
+   
+        % Group label for containers
+    \node[above=-0.03cm of cont2, text=FiscDark, font=\bfseries\small] {ISOLATED CONTAINER LAYER};
+
+\end{tikzpicture}
+\caption{The Secure Core architecture, highlighting the isolation of router functions within containers and the hardware-backed Chain of Trust.}
+\end{figure}
+
+
+\subsection{Adaptive User Experience \& Cross-Platform Access}
+
+
+All these technical innovations are designed to be invisible to the user. The goal is always to maximize security without complicating the experience. Until now, we have mainly discussed the technical innovations we have implemented to secure the network and user data.
+But we also worked on the part closest to the end user. We wanted to find the simplest and most intuitive way for users to interact with our solution. And it was in searching for the most optimal solution that we developed the Adaptive Dashboard.
+
+
+The Adaptive Dashboard is a smart interface that adapts to the user's needs and technical skills. When using the app for the first time, users are guided through a simple onboarding process. They are asked three questions (each with a response scale of 1 to 10) to understand their needs and level of technical expertise. Based on their answers, an algorithm suggests a dashboard tailored to their profile. Different examples of interfaces based on user profiles are shown after.
+
+
+\begin{figure}[h]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[height=0.28\textheight,keepaspectratio]{figures/adv_phone.png}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[height=0.28\textheight,keepaspectratio]{figures/simple_phone.png}
+  \end{minipage}
+  \caption{Examples of Adaptive Dashboard interfaces based on user profiles: Advanced User (left) vs. Basic User (right)}
+      \label{fig:home_assistant_interface}
+\end{figure}
+
+
+
+
+
+This dashboard then becomes the main control center for the connected home. Users can organize their home into different zones (living room, bedroom, office, etc.) and assign devices to each zone. 
+This allows for more intuitive and targeted management of IoT devices.
+We wanted to remove the friction associated with switching devices.
+The easiest way to do that is to ensure that the app is available everywhere. The app is cross-platform, available on iOS, Android, Windows, and macOS. There is no difference between the web version and the mobile version. The user experience is consistent across all platforms. 
+
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/cross_platform.png}
+    \caption{Adaptive Dashboard available on multiple platforms: mobile (iOS/Android) and desktop (Windows/macOS).}
+    \label{fig:cross_platform}
+\end{figure}
+
+\subsection{Proactive Security with Thready}
+
+We are committed to a proactive approach that supports the user at every step.
+Security can be perceived as an obstacle to the rapid configuration of IoT devices. 
+Therefore, we wanted to simplify the process of adding a new device as much as possible. We have equipped Thready with the ability to automatically detect new devices.
+
+By detecting the emission of a new Wi-Fi connection, Thready is able to identify that a new device is attempting to connect to the network. Taking a preventive approach, Thready will offer security recommendations. If automatic configuration is possible, Thready will even apply the security settings automatically. Otherwise, it will generate a unique password for the device. The user will then only need to enter it in the device's application interface.
+If the user attempts to connect a new IoT device with a password that has already been added, it will be blocked. Thready will suggest changing the password to a unique generated password.
+This approach is designed to minimize friction for the user while ensuring optimal security.
+
+Our software solution stands out for its approach that brings innovation to every layer of the system. Firstly, with Secure Core that isolates importants functions in the kernel. Then, with the Kinetic Mesh and Privacy Engine that anonymizes traffic. And finally, with the adaptive dashboard that simplifies day-to-day tasks.
+We have incorporated intelligent agents such as Thready to make security the default. Our goal is to empoyer the user without overwhelming them. We do not ask the user to become a cybersecurity expert. We provide a router that thinks like one. 
+
+

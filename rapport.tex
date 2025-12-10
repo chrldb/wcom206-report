@@ -1,0 +1,234 @@
+% !TEX program = xelatex
+\documentclass[11pt, a4paper]{article}
+
+% PACKAGES 
+\usepackage{fontspec}   
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{titlesec}   
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\usepackage{tikz}       
+\usepackage[english]{babel} 
+\usetikzlibrary{arrows.meta, shadows, positioning, shapes.geometric, backgrounds, fit, calc, shapes}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{amsmath, amssymb}
+\usepackage{url}
+% \usepackage{tikz-3dplot} % Optionnel NE PAS ACTIVER SI AUCUN SCHÉMA 3D
+% \tdplotsetmaincoords{70}{110}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% COLOR DEFINITIONS
+\definecolor{FiscOrange}{HTML}{FF9F75}
+\definecolor{FiscDark}{HTML}{1A1A1A}
+\definecolor{FiscBlue}{HTML}{4A90E2}
+\definecolor{LightGray}{HTML}{F5F5F5}
+\definecolor{secureblue}{RGB}{0, 102, 204}
+\definecolor{techgray}{RGB}{70, 70, 70}
+\definecolor{softgreen}{RGB}{50, 168, 82}
+\definecolor{alertorange}{RGB}{255, 140, 0}
+\definecolor{lightbg}{RGB}{240, 245, 250}
+
+% PAGE LAYOUT
+\geometry{left=2.5cm, right=2.5cm, top=3cm, bottom=3cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5em}
+
+% FONT CONFIGURATION
+\setmainfont{Agrandir}[
+    Path = ./fonts/,          
+    Extension = .otf,         
+    UprightFont = *-Regular,  
+    BoldFont = *-TextBold,    
+]
+
+\newfontfamily\heavyfont{Agrandir}[
+    Path = ./fonts/,
+    Extension = .otf,
+    UprightFont = *-GrandHeavy
+]
+
+\newfontfamily\textbold{Agrandir}[
+    Path = ./fonts/,
+    Extension = .otf,
+    UprightFont = *-TextBold
+]
+
+% TITLE STYLING
+\titleformat{\section}
+  {\color{FiscDark}\huge\heavyfont} 
+  {\thesection}{1em}
+  {}
+
+\titleformat{\subsection}
+  {\color{FiscDark}\Large\bfseries}
+  {\thesubsection}{1em}
+  {}
+
+% CONTENT BOXES
+\newtcolorbox{fisccard}[1][]{
+  colback=LightGray,
+  colframe=LightGray,
+  coltitle=FiscDark,
+  fonttitle=\bfseries\large,
+  boxrule=0pt,
+  arc=5mm,
+  left=5mm, right=5mm, top=5mm, bottom=5mm,
+  title=#1
+}
+
+\newtcolorbox{highlightbox}{
+  colback=FiscOrange!20,
+  colframe=FiscOrange,
+  boxrule=0.5mm,
+  arc=2mm,
+  left=5mm, right=5mm, top=5mm, bottom=5mm,
+  coltext=FiscDark
+}
+
+% HEADER & FOOTER
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textbf{\textcolor{FiscDark}{F.I.S.C.}}}
+\fancyhead[R]{\textcolor{FiscOrange}{Business Proposal}}
+\fancyfoot[L]{\textcolor{gray}{\small RFP Response - SmartNest}}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+
+\begin{document}
+
+% LETTRE 
+\input{sections/letter.tex} 
+
+
+% TITLE PAGE
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+     
+        \fill[FiscOrange] (current page.north west) rectangle ([xshift=1.5cm]current page.south west);
+    \end{tikzpicture}
+    
+    \vspace*{2cm}
+    \begin{center}
+        {\Huge \heavyfont F.I.S.C.}\\[0.5cm]
+        {\Large \textit{Fortified Internal Security Company}}\\[2cm]
+        
+        {\Huge \textbold Integrated Smart-Home Security Gateway for Consumer IoT Protection}\\[0.5cm]
+        {\Large \textbf{ BUSINESS PROPOSAL FOR SMARTNEST}}\\[2cm]
+        
+        % LOGO
+        \includegraphics[width=4cm]{figures/fisc_logo.png} 
+        
+        \vfill
+        
+        \textbf{Prepared by the F.I.S.C. Team:}\\
+        
+  
+        \vspace{0.5cm}
+        \begin{tabular}{rl}
+            \textit{Rayane B.} & — Technical Lead \\
+            \textit{Charles de B.} & — Security Lead \\
+            \textit{Thomas J.} & — Product Lead \\
+            \textit{Raphaël L.} & — Business Lead \\
+            \textit{Yohan Le M.} & — UX Lead \\
+        \end{tabular}
+        
+        \vspace{1cm}
+        \today\\
+        Montreal, Canada
+    \end{center}
+\end{titlepage}
+
+% TABLE OF CONTENTS
+\tableofcontents
+\newpage
+
+% CONTENT
+
+% RAJOUTER LES PARTIES EN FICHIERS .tex SÉPARÉS DANS LE MÊME RÉPERTOIRE QUE rapport.tex
+
+\include{sections/companyprofile.tex}
+
+\newpage
+\include{sections/executivesummary.tex}
+
+\newpage
+
+\include{sections/qintroetbackground.tex}
+
+
+\include{sections/hardware.tex}
+
+
+\include{sections/software.tex}
+
+
+\include{sections/implementation.tex}
+
+
+\include{sections/budget.tex}
+
+
+\include{sections/timeline.tex}
+
+\include{sections/personnel.tex}
+
+\newpage
+
+% REFERENCES
+\nocite{*} 
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% BACK COVER
+\newpage
+\thispagestyle{empty} 
+\pagecolor{white} 
+
+\begin{tikzpicture}[remember picture, overlay]
+    
+    \fill[FiscDark] (current page.south west) rectangle ($(current page.south east)+(0,5cm)$);
+    
+ 
+    \fill[FiscOrange] ($(current page.south west)+(0,5cm)$) rectangle ($(current page.south east)+(0,5.2cm)$);
+
+ 
+    \node[anchor=center] at ($(current page.center)+(0,3cm)$) {
+        \includegraphics[width=7cm]{figures/fisc_logo.png} 
+    };
+    
+    \node[anchor=center] at ($(current page.center)+(0,-1cm)$) {
+        {\Huge \heavyfont \color{FiscDark} F.I.S.C.}
+    };
+    
+    \node[anchor=center] at ($(current page.center)+(0,-2.5cm)$) {
+        {\Large \color{techgray} \textit{Securing the future of connected homes.}}
+    };
+
+    
+    \node[anchor=south] at ($(current page.south)+(0,0.5cm)$) [align=center, text=white, font=\sffamily] {
+        \textbf{Fortified Internal Security Corporation} \\
+        1250 René-Lévesque Blvd W, Suite 2100 \\
+        Montréal, QC H3B 4W8 \\
+        \href{mailto:contact@fisc.com}{\color{white}contact@fisc.com} \quad \textbar \quad (514) 555-4321 \\[1.5em]
+        
+    
+        \color{gray!50}\rule{0.4\textwidth}{0.5pt} \\ % Thin grey line
+        \vspace{0.5em}
+        \scriptsize \color{gray!50}
+        \textit{This report was generated using \LaTeX.} \\
+        Source files available: \href{https://github.com/chrldb/wcom206-report}{\color{FiscOrange}github.com/chrldb/wcom206-report}
+    };
+\end{tikzpicture}
+\end{document}
